@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+    <meta charset="UTF-8">
+    <title>數學賽車比賽</title>
+    <style>
+        body { background-color: #222; color: white; font-family: Arial, sans-serif; display: flex; flex-direction: column; align-items: center; }
+        
+        /* 賽道地圖區 */
+        #game-container { width: 800px; height: 200px; background: #555; border: 4px solid #fff; position: relative; overflow: hidden; margin-top: 20px; border-radius: 15px; }
+        #track { width: 2000px; height: 100%; background: linear-gradient(90deg, #666 0%, #888 50%, #666 100%); position: absolute; transition: transform 0.5s; }
+        #car { font-size: 50px; position: absolute; left: 50px; bottom: 20px; transition: all 0.5s; z-index: 10; }
+        
+        /* 題目顯示區 */
+        #quiz-box { background: #333; padding: 20px; border-radius: 15px; margin-top: 20px; text-align: center; width: 400px; border: 2px solid #ff69b4; }
+        #question { color: white; font-size: 36px; font-weight: bold; margin-bottom: 10px; }
+        #answer { color: #ff69b4; font-size: 32px; width: 100px; text-align: center; border: 2px solid #ff69b4; border-radius: 5px; background: #111; }
+        
+        /* 提示與獎勵 */
+        #hint { height: 30px; color: #ffeb3b; margin-top: 10px; }
+        #progress { margin-top: 10px; }
+    </style>
+</head>
+<body>
+
+    <h1>🏎️ 數學賽車比賽</h1>
+
+    <div id="game-container">
+        <div id="track"></div>
+        <div id="car">🏎️💨</div>
+        <div style="position:absolute; right:20px; top:80px; font-size:40px;">🏁</div>
+    </div>
+
+    <div id="quiz-box">
+        <div id="question">載入中...</div>
+        <input type="number" id="answer" placeholder="?" autofocus>
+        <div id="hint"></div>
+    </div>
+
+    <div id="progress">目前進度：第 <span id="current-step">0</span> / 10 題</div>
+
+    <script>
+        let currentLevel = 1;
+        const totalLevels = 10;
+        let correctAnswer = 0;
+
+        const questionEl = document.getElementById('question');
+        const answerInput = document.getElementById('answer');
+        const carEl = document.getElementById('car');
+        const hintEl = document.getElementById('hint');
+        const stepEl = document.getElementById('current-step');
+
+        // 隨機生成四年級四則運算題目
+        function generateQuestion() {
+            const types = ['mix', 'mult', 'div'];
+            const type = types[Math.floor(Math.random() * types.length)];
+            let q, a;
+
+            if (type === 'mult') {
+                let n1 = Math.floor(Math.random() * 20) + 2;
+                let n2 = Math.floor(Math.random() * 9) + 2;
+                q = `${n1} × ${n2}`;
+                a = n1 * n2;
+            } else if (type === 'div') {
+                let n2 = Math.floor(Math.random() * 9) + 2;
+                let n1 = n2 * (Math.floor(Math.random() * 12) + 1);
+                q = `${n1} ÷ ${n2}`;
+                a = n1 / n2;
+            } else {
+                let n1 = Math.floor(Math.random() * 50) + 10;
+                let n2 = Math.floor(Math.random() * 10) + 2;
+                let n3 = Math.floor(Math.random() * 20) + 5;
+                q = `${n1} + ${n2} × 2`; // 四年級常見：先乘除後加減
+                a = n1 + n2 * 2;
+            }
+
+            questionEl.innerText = q + " = ?";
+            correctAnswer = a;
+            hintEl.innerText = "";
+        }
+
+        answerInput.addEventListener('keypress', (e) => {
+            if (e.key === 'Enter') {
+                const userAns = parseInt(answerInput.value);
+                if (userAns === correctAnswer) {
+                    // 答對了！
+                    currentLevel++;
+                    moveCar();
+                    if (currentLevel > totalLevels) {
+                        alert("🎉 太棒了！你抵達終點，獲得冠軍！");
+                        location.reload();
+                    } else {
+                        generateQuestion();
+                    }
+                } else {
+                    // 答錯了
+                    hintEl.innerText = "❌ 再試一次！記得先乘除後加減喔！";
+                }
+                answerInput.value = "";
+            }
+        });
+
+        function moveCar() {
+            const moveStep = (currentLevel - 1) * 70;
+            carEl.style.left = (50 + moveStep) + 'px';
+            stepEl.innerText = currentLevel - 1;
+            // 答對小動畫
+            carEl.style.transform = "scale(1.2)";
+            setTimeout(() => carEl.style.transform = "scale(1)", 200);
+        }
+
+        generateQuestion();
+    </script>
+</body>
+</html>
